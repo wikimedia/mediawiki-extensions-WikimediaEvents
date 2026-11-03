@@ -25,10 +25,24 @@ const EDIT_SAVED_ATTRIBUTES = [
 ];
 
 /**
- * @param {mw.testKitchen.EventSenderInterface} eventSender
- * @param {number} newRevId
+ * Gets whether the postEdit hook payload is valid.
+ *
+ * A valid payload is an object with the following properties:
+ *
+ * * curRevisionId
+ * * editorName
+ *
+ * @param {Object} [payload]
  */
-function submitEditInteraction( eventSender, newRevId ) {
+function isValidPayload( payload ) {
+	return payload && payload.curRevisionId && payload.editorName;
+}
+
+/**
+ * @param {mw.testKitchen.EventSenderInterface} eventSender
+ * @param {mediawiki.action.view.postEdit.Payload} payload
+ */
+function submitEditInteraction( eventSender, payload ) {
 	/**
 	 * The revision ID is set manually and is recorded specifically for these events
 	 * rather than at instrument/experiment level (by selecting the page_revision_id
@@ -36,8 +50,9 @@ function submitEditInteraction( eventSender, newRevId ) {
 	 * specific users.
 	 */
 	eventSender.send( EDIT_SAVED_ACTION, {
+		action_source: payload.editorName,
 		page: {
-			revision_id: newRevId
+			revision_id: payload.curRevisionId
 		}
 	}, EDIT_SAVED_ATTRIBUTES );
 }
@@ -47,12 +62,12 @@ function submitEditInteraction( eventSender, newRevId ) {
  * Note: if we plan to re-use this in a bunch of experiments, we need to optimize it.
  */
 function editSaved( eventSender ) {
-	mw.hook( 'mobileFrontend.sourceEditor.saveComplete' )
-		.add( ( newRevId ) => submitEditInteraction( eventSender, newRevId ) );
-	mw.hook( 've.newTarget' ).add( ( target ) => {
-		target.once( 'save',
-			( data ) => submitEditInteraction( eventSender, data.newrevid )
-		);
+	mw.hook( 'postEdit' ).add( ( payload ) => {
+		// T437414: It's possible for code to fire the postEdit hook without a payload or a
+		// type-conforming payload. Filter out these cases
+		if ( isValidPayload( payload ) ) {
+			submitEditInteraction( eventSender, payload );
+		}
 	} );
 }
 
