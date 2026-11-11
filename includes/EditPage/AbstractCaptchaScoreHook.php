@@ -33,7 +33,6 @@ abstract class AbstractCaptchaScoreHook {
 		float $riskScore,
 		WebRequest $request,
 		?string $logType = null,
-		string $pageViewId = '',
 	): array {
 		$event = [
 			'$schema' => self::SCHEMA,
@@ -64,10 +63,6 @@ abstract class AbstractCaptchaScoreHook {
 		$editingSessionId = $request->getRawVal( 'editingStatsId' );
 		if ( $editingSessionId ) {
 			$event['editing_session_id'] = $editingSessionId;
-		}
-
-		if ( $pageViewId !== '' ) {
-			$event['page_view_id'] = $pageViewId;
 		}
 
 		return $event;

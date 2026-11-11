@@ -111,13 +111,6 @@
 				"ConfirmEditCaptchaFactory"
 			]
 		},
-		"CaptchaScoreBlocksHook": {
-			"class": "WikimediaEvents\\EditPage\\CaptchaScoreBlocksHook",
-			"services": [
-				"EventLogging.EventSubmitter",
-				"EventBus.UserEntitySerializer"
-			]
-		},
 		"TemporaryAccountsInstrumentation": {
 			"class": "WikimediaEvents\\TemporaryAccounts\\TemporaryAccountsInstrumentation",
 			"services": [
@@ -229,7 +222,6 @@
 		],
 		"AuthenticationAttemptThrottled": "TemporaryAccountsInstrumentation",
 		"BeforeInitialize": "main",
-		"ConfirmEditHCaptchaRiskScoreRetrievedForBlocks": "CaptchaScoreBlocksHook",
 		"EditPage::attemptSave:after": "CaptchaScoreHooks",
 		"BeforePageDisplay": [
 			"main",
