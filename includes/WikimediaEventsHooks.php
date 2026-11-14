@@ -134,24 +134,27 @@ class WikimediaEventsHooks implements
 	 * @param array &$headerItems
 	 */
 	public static function onXAnalyticsSetHeader( OutputPage $out, array &$headerItems ): void {
-		$title = $out->getTitle();
-		if ( $title !== null && !defined( 'MW_API' ) && !defined( 'MW_REST_API' ) ) {
-			$pageId = $title->getArticleID();
-			$headerItems['ns'] = $title->getNamespace();
-			if ( is_int( $pageId ) && $pageId > 0 ) {
-				$headerItems['page_id'] = $pageId;
-			}
-			if ( $title->isSpecialPage() ) {
-				[ $name, ] = MediaWikiServices::getInstance()->getSpecialPageFactory()
-					->resolveAlias( $title->getDBkey() );
+		if ( !defined( 'MW_API' ) && !defined( 'MW_REST_API' ) ) {
+			$title = $out->getTitle();
+			if ( $title ) {
+				$pageId = $title->getArticleID();
+				$headerItems['ns'] = $title->getNamespace();
+				if ( $pageId ) {
+					$headerItems['page_id'] = $pageId;
+				}
 
-				$headerItems['special'] = $name ?? 'unknown';
-			}
-			$revId = $out->getRevisionId();
-			// The revision ID will be positive for page and diff views, as well
-			// as viewing old revisions.
-			if ( $revId > 0 ) {
-				$headerItems['rev_id'] = $revId;
+				if ( $title->isSpecialPage() ) {
+					[ $name, ] = MediaWikiServices::getInstance()->getSpecialPageFactory()
+						->resolveAlias( $title->getDBkey() );
+					$headerItems['special'] = $name ?? 'unknown';
+				}
+
+				$revId = $out->getRevisionId();
+				// The revision ID will be positive for page and diff views, as well
+				// as viewing old revisions.
+				if ( $revId ) {
+					$headerItems['rev_id'] = $revId;
+				}
 			}
 		}
 
