@@ -394,7 +394,8 @@
 				"specialCreateAccount/instrumentation.js",
 				"specialCreateAccount/useInstrument.js",
 				"testKitchen/editSavedAA.js",
-				"emailConfirmationDelayedEnforcement.js"
+				"emailConfirmationDelayedEnforcement.js",
+				"motivationalMoments/index.js"
 			],
 			"dependencies": [
 				"ext.testKitchen",
@@ -509,6 +510,7 @@
 			"ext.wikimediaEvents/searchSatisfaction/searchSli.test.js",
 			"ext.wikimediaEvents/specialCreateAccount/instrumentation.test.js",
 			"ext.wikimediaEvents/readingListBaseline.test.js",
+			"ext.wikimediaEvents/motivationalMoments/index.test.js",
 			"ext.wikimediaEvents/externalLinks.test.js",
 			"ext.wikimediaEvents.testKitchen/anyPageVisit.test.js",
 			"ext.wikimediaEvents.testKitchen/helpers.test.js",

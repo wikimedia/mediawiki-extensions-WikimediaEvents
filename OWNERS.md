@@ -341,3 +341,9 @@ instrumentation.
 * Files: ext.wikimediaEvents/suggestionDiscoverability.js, ext.wikimediaEvents/suggestionEligibility.js,
   ext.wikimediaEvents/suggestionOnboarding.js
 * Contact: Editing
+
+## Motivational moments
+
+* Since: November 2026
+* Folders: ext.wikimediaEvents/motivationalMoments
+* Contact: Connection

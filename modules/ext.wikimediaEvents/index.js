@@ -27,6 +27,7 @@ require( './testKitchen/editSavedAA.js' );
 require( './earlyOnboarding.js' );
 require( './suggestionOnboarding.js' );
 require( './readSuggestionsCount.js' );
+require( './motivationalMoments/index.js' );
 
 /**
  * Other instrumentation
