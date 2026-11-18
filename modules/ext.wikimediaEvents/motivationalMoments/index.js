@@ -7,10 +7,18 @@ async function onReadingListsAction( action, subtype ) {
 	}
 }
 
-function initMotivationalMomentsExperiment() {
+async function initMotivationalMomentsExperiment() {
+	if ( !mw.user.isNamed() ) {
+		return;
+	}
+
 	if ( mw.config.get( 'wgCanonicalSpecialPageName' ) === 'Saved' ) {
 		mw.hook( 'readingLists.actions' ).add( onReadingListsAction );
 	}
+
+	const experiment = await mw.testKitchen.getExperiment( EXPERIMENT_NAME );
+	const editSaved = require( './../editSaved.js' );
+	experiment.use( editSaved );
 }
 
 $( () => {

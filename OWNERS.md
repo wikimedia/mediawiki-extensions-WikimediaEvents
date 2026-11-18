@@ -345,5 +345,5 @@ instrumentation.
 ## Motivational moments
 
 * Since: November 2026
-* Folders: ext.wikimediaEvents/motivationalMoments
+* Folders: ext.wikimediaEvents/motivationalMoments, includes/MotivationalMoments
 * Contact: Connection

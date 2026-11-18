@@ -204,6 +204,20 @@
 			"events": [
 				"UserThanked"
 			]
+		},
+		{
+			"class": "WikimediaEvents\\MotivationalMoments\\MotivationalMomentsEventIngress",
+			"services": [
+				"TestKitchen.ExperimentManager",
+				"TestKitchen.ExperimentManagerFactory",
+				"UserNameUtils"
+			],
+			"events": [
+				"UserThanked",
+				"EventRegistrationCreated",
+				"ParticipantRegistered",
+				"UserWikiLoveReceived"
+			]
 		}
 	],
 	"Hooks": {
