@@ -1,4 +1,3 @@
-/* eslint-env qunit */
 /* eslint-disable camelcase */
 'use strict';
 

@@ -1,4 +1,3 @@
-/* eslint-env qunit */
 'use strict';
 
 QUnit.module( 'ext.wikimediaEvents.diff/diffMode', ( hooks ) => {

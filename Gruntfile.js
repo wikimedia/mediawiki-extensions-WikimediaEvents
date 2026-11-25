@@ -11,11 +11,7 @@ module.exports = function ( grunt ) {
 				cache: true,
 				fix: grunt.option( 'fix' )
 			},
-			all: [
-				'**/*.{js,json}',
-				'!{vendor,node_modules}/**',
-				'!devserver/statsd/statsd.config.js'
-			]
+			all: [ '.' ]
 		},
 		banana: {
 			...conf.MessagesDirs,

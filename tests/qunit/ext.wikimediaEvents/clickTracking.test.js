@@ -1,5 +1,3 @@
-/* eslint-env qunit */
-
 'use strict';
 
 const desktopWebUIActions = require( 'ext.wikimediaEvents/clickTracking/utils.js' );

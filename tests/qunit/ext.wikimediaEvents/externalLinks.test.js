@@ -1,4 +1,3 @@
-/* eslint-env qunit */
 'use strict';
 
 const setupExternalLinkInstrumentation = require( 'ext.wikimediaEvents/externalLinks.js' );
