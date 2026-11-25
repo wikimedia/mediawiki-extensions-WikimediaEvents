@@ -3,6 +3,7 @@
 namespace WikimediaEvents\EditCheck;
 
 use MediaWiki\Extension\TestKitchen\Sdk\ExperimentManagerInterface;
+use MediaWiki\Output\Hook\BeforePageDisplayHook;
 use MediaWiki\Skin\Skin;
 use MediaWiki\User\Options\UserOptionsLookup;
 
@@ -14,10 +15,14 @@ use MediaWiki\User\Options\UserOptionsLookup;
  * indicator shows. For the control group the indicator is hidden, so the client gets the
  * count but shows nothing.
  *
+ * VisualEditor shows the indicator only if $wgVisualEditorEditCheckReadSuggestionsCount is
+ * true. This class sets it to true for enrolled users, so that the experiment does not need
+ * a configuration change.
+ *
  * This class does not implement VisualEditorEditCheckReadSuggestionsIndicatorHook, because
  * CI for this extension does not load VisualEditor. The class must load without it.
  */
-class ReadSuggestionsCountExperimentHooks {
+class ReadSuggestionsCountExperimentHooks implements BeforePageDisplayHook {
 
 	public const EXPERIMENT_NAME = 'editcheck-read-suggestions-count';
 
@@ -33,19 +38,20 @@ class ReadSuggestionsCountExperimentHooks {
 
 	private const MAX_EDIT_COUNT = 150;
 
+	/**
+	 * The indicator for the user's group, or null if the user is not enrolled.
+	 * onBeforePageDisplay sets it before the skin runs the indicator hook.
+	 */
+	private ?string $groupIndicator = null;
+
 	public function __construct(
 		private readonly ExperimentManagerInterface $experimentManager,
 		private readonly UserOptionsLookup $userOptionsLookup,
 	) {
 	}
 
-	/**
-	 * @see \MediaWiki\Extension\VisualEditor\VisualEditorEditCheckReadSuggestionsIndicatorHook
-	 * @param Skin $skin
-	 * @param string|null &$indicator
-	 */
-	public function onVisualEditorEditCheckReadSuggestionsIndicator( Skin $skin, ?string &$indicator ): void {
-		$indicator = null;
+	/** @inheritDoc */
+	public function onBeforePageDisplay( $out, $skin ): void {
 		// This hook runs on all page views. Check eligibility first, because getExperiment()
 		// logs and records metrics for users who are not enrolled.
 		if ( !$this->isEligible( $skin ) ) {
@@ -55,7 +61,19 @@ class ReadSuggestionsCountExperimentHooks {
 		if ( !$experiment->isAssignedGroup( 'control', ...self::TREATMENT_GROUPS ) ) {
 			return;
 		}
-		$indicator = $experiment->isAssignedGroup( 'control' ) ? 'hidden' : $experiment->getAssignedGroup();
+		$this->groupIndicator = $experiment->isAssignedGroup( 'control' ) ? 'hidden' : $experiment->getAssignedGroup();
+		// VisualEditor reads this through GlobalVarConfig when the skin builds its navigation links.
+		// That occurs after this hook.
+		$GLOBALS['wgVisualEditorEditCheckReadSuggestionsCount'] = true;
+	}
+
+	/**
+	 * @see \MediaWiki\Extension\VisualEditor\VisualEditorEditCheckReadSuggestionsIndicatorHook
+	 * @param Skin $skin
+	 * @param string|null &$indicator
+	 */
+	public function onVisualEditorEditCheckReadSuggestionsIndicator( Skin $skin, ?string &$indicator ): void {
+		$indicator = $this->groupIndicator;
 	}
 
 	/**

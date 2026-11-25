@@ -221,7 +221,8 @@
 			"main",
 			"AccountCreation",
 			"CreateAccountInstrumentationHandler",
-			"EmailConfirmationHooks"
+			"EmailConfirmationHooks",
+			"ReadSuggestionsCountExperimentHooks"
 		],
 		"BlockIpComplete": "TemporaryAccountsInstrumentation",
 		"FlaggedRevsStabilitySettingsChanged": "FlaggedRevsTemporaryAccountsInstrumentation",

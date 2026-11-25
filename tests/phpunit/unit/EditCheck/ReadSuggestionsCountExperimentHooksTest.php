@@ -4,6 +4,7 @@ namespace WikimediaEvents\Tests\Unit\EditCheck;
 
 use MediaWiki\Extension\TestKitchen\Sdk\ExperimentInterface;
 use MediaWiki\Extension\TestKitchen\Sdk\ExperimentManagerInterface;
+use MediaWiki\Output\OutputPage;
 use MediaWiki\Skin\Skin;
 use MediaWiki\User\Options\UserOptionsLookup;
 use MediaWiki\User\User;
@@ -14,6 +15,13 @@ use WikimediaEvents\EditCheck\ReadSuggestionsCountExperimentHooks;
  * @covers \WikimediaEvents\EditCheck\ReadSuggestionsCountExperimentHooks
  */
 class ReadSuggestionsCountExperimentHooksTest extends MediaWikiUnitTestCase {
+
+	private const FEATURE_FLAG = 'wgVisualEditorEditCheckReadSuggestionsCount';
+
+	protected function tearDown(): void {
+		unset( $GLOBALS[self::FEATURE_FLAG] );
+		parent::tearDown();
+	}
 
 	public static function provideIndicator(): iterable {
 		yield 'lightbulb' => [ [ 'group' => 'lightbulb' ], 'lightbulb' ];
@@ -74,9 +82,12 @@ class ReadSuggestionsCountExperimentHooksTest extends MediaWikiUnitTestCase {
 			->with( $user, 'visualeditor-editcheck-showdiscoverabilitywelcome' )
 			->willReturn( $options['welcomePref'] );
 
-		$indicator = null;
-		( new ReadSuggestionsCountExperimentHooks( $experimentManager, $userOptionsLookup ) )
-			->onVisualEditorEditCheckReadSuggestionsIndicator( $skin, $indicator );
+		$hooks = new ReadSuggestionsCountExperimentHooks( $experimentManager, $userOptionsLookup );
+		$hooks->onBeforePageDisplay( $this->createMock( OutputPage::class ), $skin );
+		$this->assertSame( $expected !== null, $GLOBALS[self::FEATURE_FLAG] ?? false, 'feature flag' );
+
+		$indicator = 'count';
+		$hooks->onVisualEditorEditCheckReadSuggestionsIndicator( $skin, $indicator );
 		$this->assertSame( $expected, $indicator );
 	}
 
@@ -89,10 +100,18 @@ class ReadSuggestionsCountExperimentHooksTest extends MediaWikiUnitTestCase {
 		$skin->method( 'getUser' )->willReturn( $user );
 		$skin->method( 'getSkinName' )->willReturn( 'vector-2022' );
 
-		$indicator = 'count';
 		( new ReadSuggestionsCountExperimentHooks(
 			$experimentManager, $this->createMock( UserOptionsLookup::class )
-		) )->onVisualEditorEditCheckReadSuggestionsIndicator( $skin, $indicator );
+		) )->onBeforePageDisplay( $this->createMock( OutputPage::class ), $skin );
+		$this->assertArrayNotHasKey( self::FEATURE_FLAG, $GLOBALS );
+	}
+
+	public function testNoIndicatorWithoutPageDisplay(): void {
+		$indicator = 'count';
+		( new ReadSuggestionsCountExperimentHooks(
+			$this->createMock( ExperimentManagerInterface::class ),
+			$this->createMock( UserOptionsLookup::class )
+		) )->onVisualEditorEditCheckReadSuggestionsIndicator( $this->createMock( Skin::class ), $indicator );
 		$this->assertNull( $indicator );
 	}
 
