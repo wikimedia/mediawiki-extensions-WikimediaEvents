@@ -76,7 +76,7 @@ class AuthManagerStatsdHandlerTest extends MediaWikiIntegrationTestCase {
 			$counter->expects( $this->never() )->method( 'increment' );
 		} else {
 			[ $metricName, $metricLabels ] = $expectedMetric;
-			$metricLabels['wiki'] = WikiMap::getCurrentWikiId();
+			$metricLabels['wiki'] ??= WikiMap::getCurrentWikiId();
 			$stats->expects( $this->once() )->method( 'getCounter' )->with( $metricName );
 			// Check $metricLabels matches setLabel() arguments and call count
 			$setLabelMock = $counter->expects( $this->exactly( count( $metricLabels ) ) )->method( 'setLabel' );
@@ -172,6 +172,14 @@ class AuthManagerStatsdHandlerTest extends MediaWikiIntegrationTestCase {
 			], [
 				'authmanager_error_total',
 				array_merge( $defaultLabelSet, [ 'reason' => 'n/a' ] ),
+			] ];
+
+		yield 'private event, no wiki ID' => [ [
+				'channel' => 'authevents',
+				'context' => [ 'event' => 'oathkey', 'eventType' => 'disable', 'successful' => true ],
+			], [
+				'authmanager_success_total',
+				array_merge( $defaultLabelSet, [ 'event' => 'oathkey', 'subtype' => 'disable', 'wiki' => 'n/a' ] ),
 			] ];
 
 		yield 'success with status' => [ [

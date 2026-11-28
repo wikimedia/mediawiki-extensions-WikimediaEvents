@@ -57,11 +57,22 @@ use Monolog\LogRecord;
  *   - 'subtype': (can be 'n/a' if no subtype is found)
  *   - 'reason': failure reason, set only for errors
  *   - 'accountType': the account type if passed
+ *   - 'wiki': the wiki ID, or 'n/a' for the events in PRIVATE_EVENTS
  *
  * Used to alert on sudden, unexplained changes in e.g. the number of login
  * errors.
  */
 class AuthManagerStatsdHandler extends AbstractHandler {
+
+	/**
+	 * 2FA events from OATHAuth. The wiki label is set to 'n/a' for these, since the
+	 * metrics are public and few users on a small wiki have 2FA, so per-wiki counts
+	 * could be used to identify individual users. 2FA is global anyway.
+	 */
+	private const PRIVATE_EVENTS = [
+		'oathkey',
+		'oathverify',
+	];
 
 	/**
 	 * @see https://phabricator.wikimedia.org/T375955
@@ -126,7 +137,7 @@ class AuthManagerStatsdHandler extends AbstractHandler {
 			->getCounter( $counterName )
 			->setLabel( 'entrypoint', $entrypoint )
 			->setLabel( 'event', $event )
-			->setLabel( 'wiki', WikiMap::getCurrentWikiId() )
+			->setLabel( 'wiki', in_array( $event, self::PRIVATE_EVENTS, true ) ? 'n/a' : WikiMap::getCurrentWikiId() )
 			->setLabel( 'subtype', $type ?? 'n/a' )
 			->setLabel( 'accountType', $accountType ?? 'n/a' );
 
