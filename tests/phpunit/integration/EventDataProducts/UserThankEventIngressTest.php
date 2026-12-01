@@ -8,7 +8,6 @@ use MediaWiki\Extension\EventBus\EventBus;
 use MediaWiki\Extension\EventBus\EventBusFactory;
 use MediaWiki\Extension\EventBus\EventFactory;
 use MediaWiki\Extension\Thanks\UserThankedEvent;
-use MediaWiki\Tests\MockWikiMapTrait;
 use MediaWikiIntegrationTestCase;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 use WikimediaEvents\EventDataProducts\UserThankEventIngress;
@@ -21,8 +20,6 @@ use WikimediaEvents\EventDataProducts\UserThankEventSerializer;
  * @group Database
  */
 class UserThankEventIngressTest extends MediaWikiIntegrationTestCase {
-	use MockWikiMapTrait;
-
 	/** @var array[] Events sent to the user_thank stream. */
 	private array $sentEvents = [];
 
@@ -30,7 +27,6 @@ class UserThankEventIngressTest extends MediaWikiIntegrationTestCase {
 		parent::setUp();
 		// UserThankedEvent is defined by the Thanks extension.
 		$this->markTestSkippedIfExtensionNotLoaded( 'Thanks' );
-		$this->mockWikiMap();
 
 		// Send only the user_thank stream to the spy, and ignore other streams,
 		// e.g. mediawiki.user_change from creating the test users.

@@ -12,7 +12,6 @@ use MediaWiki\Extension\EventBus\Serializers\MediaWiki\UserEntitySerializer;
 use MediaWiki\Http\Telemetry;
 use MediaWiki\Logging\LogRecord;
 use MediaWiki\Page\PageReferenceValue;
-use MediaWiki\Tests\MockWikiMapTrait;
 use MediaWiki\Title\Title;
 use MediaWiki\User\UserIdentityValue;
 use MediaWiki\WikiMap\WikiMap;
@@ -26,8 +25,6 @@ use WikimediaEvents\EventDataProducts\EntityTagsChangeEventSerializer;
  * @group Database
  */
 class EntityTagsChangeEventSerializerTest extends MediaWikiIntegrationTestCase {
-	use MockWikiMapTrait;
-
 	private const MOCK_UUID = '00000000-0000-4000-8000-000000000000';
 	private const MOCK_REVISION_STREAM_NAME = 'mediawiki.revision_tags_change.v1';
 	private const MOCK_LOG_STREAM_NAME = 'mediawiki.log_tags_change.v1';
@@ -43,8 +40,6 @@ class EntityTagsChangeEventSerializerTest extends MediaWikiIntegrationTestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-
-		$this->mockWikiMap();
 
 		$globalIdGenerator = $this->createMock( GlobalIdGenerator::class );
 		$globalIdGenerator->method( 'newUUIDv4' )->willReturn( self::MOCK_UUID );

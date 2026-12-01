@@ -11,7 +11,6 @@ use MediaWiki\Json\FormatJson;
 use MediaWiki\MainConfigNames;
 use MediaWiki\Page\PageStoreRecord;
 use MediaWiki\Revision\RevisionRecord;
-use MediaWiki\Tests\MockWikiMapTrait;
 use MediaWiki\WikiMap\WikiMap;
 use MediaWikiIntegrationTestCase;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
@@ -22,8 +21,6 @@ use WikimediaEvents\EventDataProducts\RevisionRenderingFeatureCountsChangeEventS
  * @covers \WikimediaEvents\EventDataProducts\RevisionRenderingFeatureCountsChangeEventSerializer
  */
 class RevisionRenderingFeatureCountsChangeEventSerializerTest extends MediaWikiIntegrationTestCase {
-	use MockWikiMapTrait;
-
 	private const STREAM = 'mediawiki.revision_html_feature_counts_change.v1';
 	private const MOCK_UUID = '3f6c2a1e-8b4d-4c7e-9a2f-1d5e6b7c8a90';
 	private const REQUEST_ID = '7a3e1f0c9b2d4e6f8a1b2c3d';
@@ -113,7 +110,6 @@ class RevisionRenderingFeatureCountsChangeEventSerializerTest extends MediaWikiI
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mockWikiMap( 'https://en.wikipedia.org' );
 		$this->overrideConfigValues( [
 			MainConfigNames::CanonicalServer => 'https://en.wikipedia.org',
 			MainConfigNames::ArticlePath => '/wiki/$1',

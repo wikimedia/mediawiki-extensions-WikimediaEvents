@@ -9,7 +9,6 @@ use MediaWiki\Extension\EventBus\EventBusFactory;
 use MediaWiki\Extension\EventBus\EventFactory;
 use MediaWiki\Extension\EventBus\LinkedArtifacts\RevisionLinkedArtifactPrefetchedEvent;
 use MediaWiki\Revision\RevisionRecord;
-use MediaWiki\Tests\MockWikiMapTrait;
 use MediaWiki\WikiMap\WikiMap;
 use MediaWikiIntegrationTestCase;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
@@ -20,8 +19,6 @@ use WikimediaEvents\EventDataProducts\RevisionHtmlFeatureCountsChangeIngress;
  * @group Database
  */
 class RevisionHtmlFeatureCountsChangeIngressTest extends MediaWikiIntegrationTestCase {
-	use MockWikiMapTrait;
-
 	private const BODY = '{"wiki_id":"enwiki","revision":{"rendering":{"render_id":"a-render-id",'
 		. '"features":{"software_info":{"name":"mwparserfromhtml","version":"2.1.2"},'
 		. '"counts":{"reference":10,"wikilink":30,"navbox":0}}}}}';
@@ -31,7 +28,6 @@ class RevisionHtmlFeatureCountsChangeIngressTest extends MediaWikiIntegrationTes
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mockWikiMap();
 
 		// Send only the feature counts stream to the spy, and ignore other streams,
 		// e.g. mediawiki.page_change.v1 from the edits in this test.

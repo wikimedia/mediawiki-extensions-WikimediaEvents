@@ -8,7 +8,6 @@ use MediaWiki\Extension\EventBus\Serializers\EventSerializer;
 use MediaWiki\Extension\Thanks\UserThankedEvent;
 use MediaWiki\Http\Telemetry;
 use MediaWiki\Request\FauxRequest;
-use MediaWiki\Tests\MockWikiMapTrait;
 use MediaWiki\Tests\User\TempUser\TempUserTestTrait;
 use MediaWiki\Title\Title;
 use MediaWiki\User\UserIdentity;
@@ -23,7 +22,6 @@ use WikimediaEvents\EventDataProducts\UserThankEventSerializer;
  * @group Database
  */
 class UserThankEventSerializerTest extends MediaWikiIntegrationTestCase {
-	use MockWikiMapTrait;
 	use TempUserTestTrait;
 
 	private const MOCK_UUID = '00000000-0000-4000-8000-000000000000';
@@ -36,7 +34,6 @@ class UserThankEventSerializerTest extends MediaWikiIntegrationTestCase {
 		parent::setUp();
 		// UserThankedEvent is defined by the Thanks extension.
 		$this->markTestSkippedIfExtensionNotLoaded( 'Thanks' );
-		$this->mockWikiMap();
 
 		$globalIdGenerator = $this->createMock( GlobalIdGenerator::class );
 		$globalIdGenerator->method( 'newUUIDv4' )->willReturn( self::MOCK_UUID );
