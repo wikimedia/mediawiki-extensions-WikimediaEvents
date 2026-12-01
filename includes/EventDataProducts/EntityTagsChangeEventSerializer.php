@@ -20,8 +20,8 @@ use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 /**
  * Converts changes to the change tags of a MediaWiki entity into events.
- * This class makes development/revision_tags_change and
- * development/log_tags_change events.
+ * This class makes mediawiki/revision/tags_change and
+ * mediawiki/log/tags_change events.
  *
  * Each event shows one RevisionTagsUpdatedEvent or LogTagsUpdatedEvent
  * domain event from MediaWiki core.
@@ -36,12 +36,12 @@ class EntityTagsChangeEventSerializer {
 	/**
 	 * All revision tags change events have this $schema URI.
 	 */
-	public const REVISION_TAGS_CHANGE_SCHEMA_URI = '/development/revision_tags_change/1.0.0';
+	public const REVISION_TAGS_CHANGE_SCHEMA_URI = '/mediawiki/revision/tags_change/1.0.0';
 
 	/**
 	 * All log tags change events have this $schema URI.
 	 */
-	public const LOG_TAGS_CHANGE_SCHEMA_URI = '/development/log_tags_change/1.0.0';
+	public const LOG_TAGS_CHANGE_SCHEMA_URI = '/mediawiki/log/tags_change/1.0.0';
 
 	/**
 	 * The schema version of the page entity in revision tags change events.
@@ -69,7 +69,7 @@ class EntityTagsChangeEventSerializer {
 	}
 
 	/**
-	 * Makes a development/revision_tags_change event.
+	 * Makes a mediawiki/revision/tags_change event.
 	 *
 	 * @param string $stream
 	 * @param ConvertibleTimestamp $eventTimestamp The time of the tags change. This is the event dt.
@@ -113,7 +113,7 @@ class EntityTagsChangeEventSerializer {
 	}
 
 	/**
-	 * Makes a development/log_tags_change event.
+	 * Makes a mediawiki/log/tags_change event.
 	 *
 	 * @param string $stream
 	 * @param ConvertibleTimestamp $eventTimestamp The time of the tags change. This is the event dt.
