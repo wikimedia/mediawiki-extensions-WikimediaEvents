@@ -165,6 +165,16 @@ class PrefUpdateInstrumentationTest extends \MediaWikiIntegrationTestCase {
 			'isDefault' => false,
 			'bucketedUserEditCount' => '5-99 edits',
 		] ];
+
+		yield 'Opt out of feature studies' => [ 'opt-out-feature-studies', '1', [
+			'version' => '2',
+			'userId' => 4,
+			'saveTimestamp' => '20110401080000',
+			'property' => 'opt-out-feature-studies',
+			'value' => '"1"',
+			'isDefault' => false,
+			'bucketedUserEditCount' => '5-99 edits',
+		] ];
 	}
 
 	/**

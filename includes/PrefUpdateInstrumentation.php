@@ -121,6 +121,9 @@ class PrefUpdateInstrumentation implements SaveUserOptionsHook {
 		'checkuser-userinfocard-enable' => self::VALUE_WELLKNOWN_SHORT,
 		'echo-notifications-blacklist' => self::VALUE_NEWLINE_COUNT,
 		'email-blacklist' => self::VALUE_NEWLINE_COUNT,
+
+		// Test Kitchen
+		'opt-out-feature-studies' => self::VALUE_WELLKNOWN_SHORT,
 	];
 
 	/**
