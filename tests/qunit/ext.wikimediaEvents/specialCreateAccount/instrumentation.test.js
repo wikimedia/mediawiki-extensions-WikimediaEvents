@@ -8,7 +8,8 @@ QUnit.module( 'ext.wikimediaEvents.specialCreateAccount.instrumentation', QUnit.
 		mw.config.set( {
 			wgWikimediaEventsCaptchaClassType: 'hCaptcha',
 			wgWikimediaEventsCreateAccountIsBlocked: false,
-			wgWikimediaEventsCreateAccountIsNewRequest: true
+			wgWikimediaEventsCreateAccountIsNewRequest: true,
+			wgWikimediaEventsCreateAccountIP: '1.2.3.4'
 		} );
 		// We need to stub mw.track and mw.trackSubscribe to avoid issues with
 		// data pollution in between test runs, as there is no straightforward
@@ -286,7 +287,7 @@ QUnit.test.each( 'should submit interaction event when a link on the IP block pa
 	assert.true( this.submitInteraction.calledOnce );
 	assert.deepEqual(
 		this.submitInteraction.firstCall.args,
-		[ 'click', { source: 'page', subType, context: '{"page":"ipblocked"}' } ]
+		[ 'click', { source: 'page', subType, context: '{"page":"ipblocked","ip":"1.2.3.4"}' } ]
 	);
 } );
 
@@ -309,7 +310,7 @@ QUnit.test( 'should submit interaction event when a link on the error page is cl
 		[ 'click', {
 			source: 'page',
 			subType: 'permerror-login',
-			context: '{"page":"error","message_key":"blockedtext"}'
+			context: '{"page":"error","message_key":"blockedtext","ip":"1.2.3.4"}'
 		} ]
 	);
 } );
