@@ -29,11 +29,11 @@ class RevisionRenderingFeatureCountsChangeEventSerializerTest extends MediaWikiI
 	private const REQUEST_ID = '7a3e1f0c9b2d4e6f8a1b2c3d';
 
 	/**
-	 * The same event as examples[0] of the development/revision_rendering_feature_counts_change
+	 * The same event as examples[0] of the mediawiki/revision/rendering_feature_counts_change
 	 * schema. If you change one, change the other.
 	 */
 	private const EXPECTED_EVENT = [
-		'$schema' => '/development/revision_rendering_feature_counts_change/1.0.0',
+		'$schema' => '/mediawiki/revision/rendering_feature_counts_change/1.0.0',
 		'meta' => [
 			'stream' => self::STREAM,
 			'uri' => 'https://en.wikipedia.org/wiki/Christie_Cleek',

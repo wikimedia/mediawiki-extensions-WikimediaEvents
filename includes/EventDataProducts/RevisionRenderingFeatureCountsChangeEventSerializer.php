@@ -18,13 +18,13 @@ use Wikimedia\Timestamp\ConvertibleTimestamp;
 
 /**
  * Serializes a revision rendering feature counts artifact body into an event
- * that conforms to the development/revision_rendering_feature_counts_change schema.
+ * that conforms to the mediawiki/revision/rendering_feature_counts_change schema.
  *
  * @unstable
  */
 class RevisionRenderingFeatureCountsChangeEventSerializer {
 
-	public const SCHEMA_URI = '/development/revision_rendering_feature_counts_change/1.0.0';
+	public const SCHEMA_URI = '/mediawiki/revision/rendering_feature_counts_change/1.0.0';
 
 	/**
 	 * Feature names that the schema declares in revision.rendering.features.counts.
