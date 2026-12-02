@@ -259,6 +259,24 @@ class CreateAccountInstrumentationHandlerIntegrationTest extends MediaWikiIntegr
 		yield 'GET request with blockdetails=0' => [ [ 'blockdetails' => '0' ], false, true ];
 	}
 
+	public function testShouldExportCreateAccountIP(): void {
+		$this->overrideConfigValue( 'WikimediaEventsCreateAccountInstrumentation', true );
+
+		$request = new FauxRequest();
+		$request->setIP( '1.2.3.4' );
+
+		$context = new RequestContext();
+		$context->setRequest( $request );
+		$context->setTitle( SpecialPage::getTitleFor( 'CreateAccount' ) );
+
+		$this->handler->onBeforePageDisplay( $context->getOutput(), $context->getSkin() );
+
+		$this->assertSame(
+			'1.2.3.4',
+			$context->getOutput()->getJsConfigVars()['wgWikimediaEventsCreateAccountIP']
+		);
+	}
+
 	public function testShouldNotExportCreateAccountBlockStatusOnOtherPages(): void {
 		$this->overrideConfigValue( 'WikimediaEventsCreateAccountInstrumentation', true );
 
@@ -271,6 +289,7 @@ class CreateAccountInstrumentationHandlerIntegrationTest extends MediaWikiIntegr
 		$jsConfigVars = $context->getOutput()->getJsConfigVars();
 		$this->assertArrayNotHasKey( 'wgWikimediaEventsCreateAccountIsBlocked', $jsConfigVars );
 		$this->assertArrayNotHasKey( 'wgWikimediaEventsCreateAccountIsNewRequest', $jsConfigVars );
+		$this->assertArrayNotHasKey( 'wgWikimediaEventsCreateAccountIP', $jsConfigVars );
 	}
 
 	/** @dataProvider provideRegisteredUser */

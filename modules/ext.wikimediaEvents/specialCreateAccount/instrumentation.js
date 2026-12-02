@@ -56,12 +56,11 @@ function setupInstrumentation() {
 
 	// Record clicks on the links of the page that is shown instead of the form
 	// when the user cannot create an account (T443743).
-	const blockPageContext = JSON.stringify(
-		// eslint-disable-next-line no-jquery/no-global-selector
-		$( '.mw-createaccount-ipblocked' ).length ?
-			{ page: 'ipblocked' } :
-			{ page: 'error', message_key: errorPageMessageKey }
-	);
+	// eslint-disable-next-line no-jquery/no-global-selector
+	const blockPageContext = $( '.mw-createaccount-ipblocked' ).length ?
+		{ page: 'ipblocked' } :
+		{ page: 'error', message_key: errorPageMessageKey };
+	blockPageContext.ip = mw.config.get( 'wgWikimediaEventsCreateAccountIP' );
 	const blockPageLinks = {
 		'#mw-createaccount-permerror-login': 'permerror-login',
 		'#mw-createaccount-permerror-return': 'permerror-continue',
@@ -72,7 +71,7 @@ function setupInstrumentation() {
 			submitInteraction( 'click', {
 				source: 'page',
 				subType: blockPageLinks[ selector ],
-				context: blockPageContext
+				context: JSON.stringify( blockPageContext )
 			} );
 		} );
 	}

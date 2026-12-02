@@ -88,7 +88,8 @@ class CreateAccountInstrumentationHandler implements
 	}
 
 	/**
-	 * Give the client-side instrumentation the data for the impression event (T442454).
+	 * Give the client-side instrumentation the data for the impression event (T442454)
+	 * and the click events on the block error page (T443743).
 	 */
 	private function addCreateAccountJsConfigVars( OutputPage $out ): void {
 		$request = $out->getRequest();
@@ -101,6 +102,7 @@ class CreateAccountInstrumentationHandler implements
 		$out->addJsConfigVars( [
 			'wgWikimediaEventsCreateAccountIsBlocked' => $block !== null,
 			'wgWikimediaEventsCreateAccountIsNewRequest' => $isNewRequest,
+			'wgWikimediaEventsCreateAccountIP' => $request->getIP(),
 		] );
 	}
 }
