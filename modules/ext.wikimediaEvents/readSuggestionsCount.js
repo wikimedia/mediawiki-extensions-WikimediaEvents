@@ -152,7 +152,12 @@ setUpSuggestionDiscoverabilityExperiment(
 		if ( !Object.prototype.hasOwnProperty.call( INDICATOR_BUTTONS, mw.config.get( 'skin' ) ) ) {
 			return { isUserExcluded: true, exclusionReason: null };
 		}
-		return getSuggestionExperimentExclusion( { ignoreEditCountIfWelcomeSeen: true } );
+		const exclusion = getSuggestionExperimentExclusion( { ignoreEditCountIfWelcomeSeen: true } );
+		// Only for this experiment. ReadSuggestionsCountExperimentHooks.php has the same rule.
+		if ( !exclusion.isUserExcluded && mw.config.get( 'wgUserEditCount' ) === 0 ) {
+			return { isUserExcluded: true, exclusionReason: 'edit_count' };
+		}
+		return exclusion;
 	},
 	{
 		whenExposed: whenIndicatorSeen,

@@ -33,6 +33,10 @@ class ReadSuggestionsCountExperimentHooksTest extends MediaWikiUnitTestCase {
 		yield 'temporary or anonymous user' => [ [ 'named' => false ], null ];
 		yield 'too many edits' => [ [ 'editCount' => 151 ], null ];
 		yield 'maximum edits' => [ [ 'editCount' => 150 ], 'count' ];
+		yield 'no edits' => [ [ 'editCount' => 0 ], null ];
+		yield 'no edits, control' => [ [ 'group' => 'control', 'editCount' => 0 ], null ];
+		yield 'no edits, welcome seen' => [ [ 'editCount' => 0, 'welcomePref' => '0' ], null ];
+		yield 'minimum edits' => [ [ 'editCount' => 1 ], 'count' ];
 		yield 'suggestion mode already enabled' => [ [ 'suggestionsPref' => true ], null ];
 		yield 'too many edits, welcome seen' => [ [ 'editCount' => 151, 'welcomePref' => '0' ], 'count' ];
 		yield 'too many edits, control would have seen welcome' => [
