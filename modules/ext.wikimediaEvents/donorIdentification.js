@@ -2,7 +2,7 @@
 const accountCreated = require( './accountCreation/accountCreated.js' );
 
 const FUNDRAISING_COOKIE = 'centralnotice_hide_fundraising';
-const EXPERIMENT_NAME = 'donor-status-consent';
+const EXPERIMENT_NAME = 'de54-donor-status-consent-copy-comparison';
 
 // catch hooks from interacting with the experimental dialog
 function setupInstrumentation( experiment ) {
