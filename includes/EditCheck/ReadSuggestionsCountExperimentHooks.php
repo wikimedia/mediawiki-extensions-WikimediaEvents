@@ -36,6 +36,7 @@ class ReadSuggestionsCountExperimentHooks implements BeforePageDisplayHook {
 	 */
 	private const SKINS = [ 'vector-2022', 'minerva' ];
 
+	private const MIN_EDIT_COUNT = 1;
 	private const MAX_EDIT_COUNT = 150;
 
 	/**
@@ -82,10 +83,12 @@ class ReadSuggestionsCountExperimentHooks implements BeforePageDisplayHook {
 	 */
 	private function isEligible( Skin $skin ): bool {
 		$user = $skin->getUser();
+		$editCount = $user->getEditCount() ?? 0;
 		return in_array( $skin->getSkinName(), self::SKINS, true ) &&
 			$user->isNamed() &&
+			$editCount >= self::MIN_EDIT_COUNT &&
 			(
-				( $user->getEditCount() ?? 0 ) <= self::MAX_EDIT_COUNT ||
+				$editCount <= self::MAX_EDIT_COUNT ||
 				// '0': VisualEditor showed the welcome dialog.
 				// '2': the user is in the control group and readSuggestionsCount.js
 				// found that they would see it.
