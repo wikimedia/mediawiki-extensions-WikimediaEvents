@@ -11,6 +11,7 @@ const SOURCE_MW_NOTIFY_NOTIFICATION = 'article_saved_popup';
 const SOURCE_READING_LIST_FEED = 'reading_list';
 const SOURCE_READING_LIST_CUSTOM_LIST = 'reading_list_custom_list';
 const SOURCE_ARTICLE = 'article';
+const SPECIAL_PAGE_NAME = 'Saved';
 
 /**
  * @param {Event} event
@@ -60,7 +61,7 @@ function trackNotificationClicks( instrument ) {
 		if (
 			link &&
 			linkHref &&
-			linkHref.includes( 'Special:ReadingLists' ) &&
+			linkHref.includes( `Special:${ SPECIAL_PAGE_NAME }` ) &&
 			link.closest( '.mw-notification' )
 		) {
 			recordInstrumentEvent( instrument, 'view_reading_list', SOURCE_MW_NOTIFY_NOTIFICATION );
@@ -74,33 +75,23 @@ function trackNotificationClicks( instrument ) {
  * @return {boolean}
  */
 const isOnCollectionPage = ( path ) => {
-	/**
-	 * @param {string} str
-	 * @return {boolean}
-	*/
-	const isInt = ( str ) => !!str.match( /^[0-9]*$/ ) && !Number.isNaN( parseInt( str, 10 ) );
 	const pathPrefix = mw.config.get( 'wgArticlePath' ).replace( '$1', '' );
 	const rlPath = path.indexOf( pathPrefix ) === 0 ? path.slice( pathPrefix.length ) : path;
 	// Remove any empty segments e.g. // or trailing "/"
 	const segments = rlPath.split( '/' ).filter( ( str ) => str );
-	// Given URLs can't be considered stable, its a reading list (feed) if:
-	// Special:ReadingLists/<username> OR Special:ReadingLists/
+	// Special:Saved
 	// It's reading_list_custom if:
-	// Special:ReadingLists/<username>/<id> OR Special:ReadingLists/<username>/<id>/<name>
-	// OR Special:ReadingLists/<id> OR Special:ReadingLists/<id>/<name>
-	return segments.length > 3 && isInt( segments[ 2 ] ) ||
-		segments.length === 3 && isInt( segments[ 1 ] ) ||
-		segments.length === 3 && isInt( segments[ 2 ] ) ||
-		segments.length === 2 && isInt( segments[ 1 ] );
+	// Special:Saved/<id>/<name> OR Special:Saved/<id> AND NOT Special:Saved/collections
+	return segments.length >= 2 && segments[ 1 ] !== 'collections';
 };
 
 /**
- * Check whether the user is currently on the ReadingLists page.
+ * Check whether the user is currently on a reading list (saved pages) feed page.
  *
  * @return {boolean}
  */
 
-const isReadingListPage = () => mw.config.get( 'wgCanonicalSpecialPageName' ) === 'ReadingLists';
+const isReadingListPage = () => mw.config.get( 'wgCanonicalSpecialPageName' ) === SPECIAL_PAGE_NAME;
 /**
  * @param {string} path
  * @return {string}
