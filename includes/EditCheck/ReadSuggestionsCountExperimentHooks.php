@@ -6,6 +6,7 @@ use MediaWiki\Extension\TestKitchen\Sdk\ExperimentManagerInterface;
 use MediaWiki\Output\Hook\BeforePageDisplayHook;
 use MediaWiki\Skin\Skin;
 use MediaWiki\User\Options\UserOptionsLookup;
+use MediaWiki\User\User;
 
 /**
  * TEMPORARY: A/B/C test of the edit suggestion indicator in read mode (T430712).
@@ -53,12 +54,20 @@ class ReadSuggestionsCountExperimentHooks implements BeforePageDisplayHook {
 
 	/** @inheritDoc */
 	public function onBeforePageDisplay( $out, $skin ): void {
-		// This hook runs on all page views. Check eligibility first, because getExperiment()
-		// logs and records metrics for users who are not enrolled.
-		if ( !$this->isEligible( $skin ) ) {
+		$user = $skin->getUser();
+		// This hook runs on all page views. Skip users who can never see the indicator before
+		// getExperiment(), because it logs and records metrics for users who are not enrolled.
+		if ( !in_array( $skin->getSkinName(), self::SKINS, true ) || !$user->isNamed() ) {
 			return;
 		}
-		$experiment = $this->experimentManager->getExperiment( self::EXPERIMENT_NAME );
+		$experiment = $this->experimentManager->getExperiment(
+			self::EXPERIMENT_NAME,
+			fn () => [
+				'isUserExcluded' => !$this->isEligible( $user ),
+				// readSuggestionsCount.js sends the event.
+				'sendFailEvent' => false,
+			]
+		);
 		if ( !$experiment->isAssignedGroup( 'control', ...self::TREATMENT_GROUPS ) ) {
 			return;
 		}
@@ -78,15 +87,13 @@ class ReadSuggestionsCountExperimentHooks implements BeforePageDisplayHook {
 	}
 
 	/**
-	 * Keep this the same as suggestionEligibility.js and readSuggestionsCount.js. Users that
-	 * the client excludes get no exposure event, so they must not see an indicator.
+	 * Together with the skin and named-user checks in onBeforePageDisplay(), keep this the same
+	 * as suggestionEligibility.js and readSuggestionsCount.js. Users that the client excludes
+	 * get no exposure event, so they must not see an indicator.
 	 */
-	private function isEligible( Skin $skin ): bool {
-		$user = $skin->getUser();
+	private function isEligible( User $user ): bool {
 		$editCount = $user->getEditCount() ?? 0;
-		return in_array( $skin->getSkinName(), self::SKINS, true ) &&
-			$user->isNamed() &&
-			$editCount >= self::MIN_EDIT_COUNT &&
+		return $editCount >= self::MIN_EDIT_COUNT &&
 			(
 				$editCount <= self::MAX_EDIT_COUNT ||
 				// '0': VisualEditor showed the welcome dialog.

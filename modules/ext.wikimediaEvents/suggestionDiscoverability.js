@@ -18,8 +18,9 @@ const pageTimestamp = mw.now();
  *
  * @param {string} experimentName
  * @param {string[]} treatmentGroupNames
- * @param {Function} getExclusion Returns { isUserExcluded, exclusionReason }.
- *  for an experiment to define its own eligibility rules
+ * @param {Function} getExclusion Returns { isUserExcluded, exclusionReason },
+ *  for an experiment to define its own eligibility rules. Test Kitchen applies them. An
+ *  exclusion without a reason sends no eligibility_check_fail event.
  * @param {Object} [options]
  * @param {Function} [options.whenExposed] Use this if the treatment is outside the
  *  editor. Returns a promise. When it resolves, send the exposure event and enable the
@@ -53,25 +54,19 @@ module.exports = function setUpSuggestionDiscoverabilityExperiment(
 		exp.send( action, data );
 	}
 
-	const experimentPromise = mw.testKitchen.getExperiment( experimentName )
-		.then( ( exp ) => {
-			const { isUserExcluded, exclusionReason } = getExclusion();
-			return { exp, isUserExcluded, exclusionReason };
-		} );
+	// Test Kitchen unenrolls excluded users, so the experiment has no group for them.
+	const experimentPromise = mw.testKitchen.getExperiment( experimentName, () => {
+		const { isUserExcluded, exclusionReason } = getExclusion();
+		return {
+			isUserExcluded,
+			exclusionReason,
+			sendFailEvent: !!exclusionReason,
+			interactionData: { performer: { edit_count: mw.config.get( 'wgUserEditCount' ) } }
+		};
+	} );
 
-	experimentPromise.then( ( { exp, isUserExcluded, exclusionReason } ) => {
+	experimentPromise.then( ( exp ) => {
 		if ( !exp.isAssignedGroup( 'control', ...treatmentGroupNames ) ) {
-			return;
-		}
-
-		// Do not modify the settings of any excluded user
-		if ( isUserExcluded ) {
-			if ( exclusionReason ) {
-				exp.send( 'eligibility_check_fail', {
-					action_context: { reason: exclusionReason },
-					performer: { edit_count: mw.config.get( 'wgUserEditCount' ) }
-				} );
-			}
 			return;
 		}
 
@@ -106,13 +101,8 @@ module.exports = function setUpSuggestionDiscoverabilityExperiment(
 	mw.hook( 've.newTarget' ).add( ( target ) => {
 		const initTimestamp = mw.now();
 
-		experimentPromise.then( ( { exp, isUserExcluded } ) => {
+		experimentPromise.then( ( exp ) => {
 			if ( !exp.isAssignedGroup( 'control', ...treatmentGroupNames ) ) {
-				return;
-			}
-
-			// Skip experimentation for any excluded user
-			if ( isUserExcluded ) {
 				return;
 			}
 
@@ -285,8 +275,8 @@ module.exports = function setUpSuggestionDiscoverabilityExperiment(
 			editingSessionService.getEditingSessionId( null, true );
 		funnelEntryToken = token;
 
-		experimentPromise.then( ( { exp, isUserExcluded } ) => {
-			if ( !exp.isAssignedGroup( 'control', ...treatmentGroupNames ) || isUserExcluded ) {
+		experimentPromise.then( ( exp ) => {
+			if ( !exp.isAssignedGroup( 'control', ...treatmentGroupNames ) ) {
 				return;
 			}
 			sendEvent( exp, editorInterface, 'edit_attempt_init', {

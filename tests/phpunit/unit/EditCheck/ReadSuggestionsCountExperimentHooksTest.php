@@ -66,10 +66,18 @@ class ReadSuggestionsCountExperimentHooksTest extends MediaWikiUnitTestCase {
 		);
 		$experiment->method( 'getAssignedGroup' )->willReturn( $options['group'] );
 		$experiment->expects( $this->never() )->method( 'sendExposure' );
+		$unenrolledExperiment = $this->createMock( ExperimentInterface::class );
+		$unenrolledExperiment->method( 'isAssignedGroup' )->willReturn( false );
 		$experimentManager = $this->createMock( ExperimentManagerInterface::class );
-		$experimentManager->method( 'getExperiment' )
-			->with( ReadSuggestionsCountExperimentHooks::EXPERIMENT_NAME )
-			->willReturn( $experiment );
+		// Apply the eligibility check, the same as Test Kitchen does.
+		$experimentManager->method( 'getExperiment' )->willReturnCallback(
+			function ( string $name, callable $getExclusion ) use ( $experiment, $unenrolledExperiment ) {
+				$this->assertSame( ReadSuggestionsCountExperimentHooks::EXPERIMENT_NAME, $name );
+				$exclusion = $getExclusion();
+				$this->assertFalse( $exclusion['sendFailEvent'], 'The client sends the event' );
+				return $exclusion['isUserExcluded'] ? $unenrolledExperiment : $experiment;
+			}
+		);
 
 		$user = $this->createMock( User::class );
 		$user->method( 'isNamed' )->willReturn( $options['named'] );
