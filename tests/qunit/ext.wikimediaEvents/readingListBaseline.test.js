@@ -11,7 +11,7 @@ const OVERFLOW_LINK = `<li id="pt-readinglists-2" class="mw-list-item vector-men
 const USER_MENU_LINK = `<li id="pt-readinglists" class="mw-list-item vector-menu-item--collapsible"><a data-mw-interface="" href="#" title="Your saved items" class=""><span class="vector-icon mw-ui-icon-bookmarkList mw-ui-icon-wikimedia-bookmarkList cdx-button__icon"></span>
 <span>Saved</span></a>
 </li>`;
-const STICKY_LINK = `<li id="pt-readinglists-sticky-header" class="mw-list-item"><a data-mw-interface="" href="/wiki/Special:ReadingLists/Jon_(WMF)" title="Your saved items" class=""><span class="vector-icon mw-ui-icon-bookmarkList mw-ui-icon-wikimedia-bookmarkList cdx-button__icon"></span>
+const STICKY_LINK = `<li id="pt-readinglists-sticky-header" class="mw-list-item"><a data-mw-interface="" href="/wiki/Special:Saved" title="Your saved items" class=""><span class="vector-icon mw-ui-icon-bookmarkList mw-ui-icon-wikimedia-bookmarkList cdx-button__icon"></span>
 <span>Saved</span></a>
 </li>`;
 let sandbox;
@@ -54,48 +54,35 @@ QUnit.module( 'ext.wikimediaEvents/readingListBaseline', QUnit.newMwEnvironment(
 		assert.strictEqual( instrument.send.callCount, 2, 'instrument was called for sticky header' );
 	} );
 
-	QUnit.test( 'returns false for the reading list feed (no username)', ( assert ) => {
-		assert.strictEqual( isOnCollectionPage( '/wiki/Special:ReadingLists' ), false );
+	QUnit.test( 'returns false for the reading list feed', ( assert ) => {
+		assert.strictEqual( isOnCollectionPage( '/wiki/Special:Saved' ), false );
 	} );
 
 	QUnit.test( 'returns false for the reading list feed with a trailing slash', ( assert ) => {
-		assert.strictEqual( isOnCollectionPage( '/wiki/Special:ReadingLists/' ), false );
+		assert.strictEqual( isOnCollectionPage( '/wiki/Special:Saved/' ), false );
 	} );
 
-	QUnit.test( 'returns false for Special:ReadingLists/<username>', ( assert ) => {
-		assert.strictEqual( isOnCollectionPage( '/wiki/Special:ReadingLists/SomeUser' ), false );
+	QUnit.test( 'returns false for collections page', ( assert ) => {
+		assert.strictEqual( isOnCollectionPage( '/wiki/Special:Saved/collections' ), false );
 	} );
 
-	QUnit.test( 'returns true for Special:ReadingLists/<username>/<id>', ( assert ) => {
-		assert.strictEqual( isOnCollectionPage( '/wiki/Special:ReadingLists/SomeUser/123' ), true );
+	QUnit.test( 'returns true for Special:Saved/<id>', ( assert ) => {
+		assert.strictEqual( isOnCollectionPage( '/wiki/Special:Saved/123' ), true );
 	} );
 
-	QUnit.test( 'returns true for Special:ReadingLists/<username>/<id>/<name>', ( assert ) => {
+	QUnit.test( 'returns true for Special:Saved/<id>/<name>', ( assert ) => {
 		assert.strictEqual(
-			isOnCollectionPage( '/wiki/Special:ReadingLists/SomeUser/123/My+List' ),
+			isOnCollectionPage( '/wiki/Special:Saved/123/My+List' ),
 			true
 		);
 	} );
 
-	QUnit.test( 'returns false for usernames with leading number<id>', ( assert ) => {
-		assert.strictEqual( isOnCollectionPage( '/wiki/Special:ReadingLists/123User' ), false );
-		assert.strictEqual( isOnCollectionPage( '/wiki/Special:ReadingLists/123User/80' ), true );
-	} );
-
-	QUnit.test( 'returns true for Special:ReadingLists/<id>', ( assert ) => {
-		assert.strictEqual( isOnCollectionPage( '/wiki/Special:ReadingLists/123' ), true );
-	} );
-
-	QUnit.test( 'returns true for Special:ReadingLists/<id>/<name>', ( assert ) => {
-		assert.strictEqual( isOnCollectionPage( '/wiki/Special:ReadingLists/123/My+List' ), true );
-	} );
-
 	QUnit.test( 'strips the configured article path prefix before parsing', ( assert ) => {
 		mw.config.set( 'wgArticlePath', '/w/$1' );
-		assert.strictEqual( isOnCollectionPage( '/w/Special:ReadingLists/123' ), true );
+		assert.strictEqual( isOnCollectionPage( '/w/Special:Saved/123' ), true );
 	} );
 
 	QUnit.test( 'falls back to the full path when the article path prefix is absent', ( assert ) => {
-		assert.strictEqual( isOnCollectionPage( 'Special:ReadingLists/123' ), true );
+		assert.strictEqual( isOnCollectionPage( 'Special:Saved/123' ), true );
 	} );
 } );
