@@ -30,24 +30,40 @@ class MotivationalMomentsEventIngressTest extends MediaWikiUnitTestCase {
 		}
 	}
 
-	private function getHandler(
-		ExperimentInterface $experiment,
-		array $experimentsByUserReturnMap = [],
-	): MotivationalMomentsEventIngress {
+	/**
+	 * Returns an experiment manager expecting one call of send() with the given action for each active experiment.
+	 *
+	 * @param string $action
+	 * @return ExperimentManagerInterface
+	 */
+	private function newExperimentManagerExpectingSend( string $action ): ExperimentManagerInterface {
+		$seenExperiments = [];
 		$experimentManager = $this->createMock( ExperimentManagerInterface::class );
-		$experimentManager->method( 'getExperiment' )->willReturn( $experiment );
+		// The A/A test and the A/B test.
+		$experimentManager->expects( $this->exactly( 2 ) )
+			->method( 'getExperiment' )
+			->willReturnCallback( function ( string $name ) use ( $action, &$seenExperiments ) {
+				$this->assertNotContains( $name, $seenExperiments, 'Each experiment is requested only once' );
+				$seenExperiments[] = $name;
+				$experiment = $this->createMock( ExperimentInterface::class );
+				$experiment->expects( $this->once() )->method( 'send' )->with( $action );
+				return $experiment;
+			} );
+		return $experimentManager;
+	}
 
-		$experimentManagerReturnMap = [];
-		foreach ( $experimentsByUserReturnMap as [ $user, $userExperiment ] ) {
-			$userManager = $this->createMock( ExperimentManagerInterface::class );
-			$userManager->method( 'getExperiment' )->willReturn( $userExperiment );
-			$experimentManagerReturnMap[] = [ $user, $userManager ];
-		}
-
+	/**
+	 * @param ExperimentManagerInterface $experimentManager For the user of the request
+	 * @param array $experimentManagersByUser List of [ UserIdentity, ExperimentManagerInterface ]
+	 */
+	private function getHandler(
+		ExperimentManagerInterface $experimentManager,
+		array $experimentManagersByUser = [],
+	): MotivationalMomentsEventIngress {
 		$experimentManagerFactory = $this->createMock( ExperimentManagerFactory::class );
-		$experimentManagerFactory->expects( $this->exactly( count( $experimentsByUserReturnMap ) ) )
+		$experimentManagerFactory->expects( $this->exactly( count( $experimentManagersByUser ) ) )
 			->method( 'newForUser' )
-			->willReturnMap( $experimentManagerReturnMap );
+			->willReturnMap( $experimentManagersByUser );
 
 		$userNameUtils = $this->createMock( UserNameUtils::class );
 		$userNameUtils->method( 'isTemp' )
@@ -70,17 +86,14 @@ class MotivationalMomentsEventIngressTest extends MediaWikiUnitTestCase {
 		$event = $this->createMock( UserThankedEvent::class );
 		$event->method( 'getRecipient' )->willReturn( $recipient );
 
-		$performerExperiment = $this->createMock( ExperimentInterface::class );
-		$performerExperiment->expects( $this->once() )->method( 'send' )->with( 'thanks_given' );
-		if ( $recipientIsTemp ) {
-			$experimentsByUserReturnMap = [];
-		} else {
-			$recipientExperiment = $this->createMock( ExperimentInterface::class );
-			$recipientExperiment->expects( $this->once() )->method( 'send' )->with( 'thanks_received' );
-			$experimentsByUserReturnMap = [ [ $recipient, $recipientExperiment ] ];
-		}
+		$experimentManagersByUser = $recipientIsTemp
+			? []
+			: [ [ $recipient, $this->newExperimentManagerExpectingSend( 'thanks_received' ) ] ];
 
-		$handler = $this->getHandler( $performerExperiment, $experimentsByUserReturnMap );
+		$handler = $this->getHandler(
+			$this->newExperimentManagerExpectingSend( 'thanks_given' ),
+			$experimentManagersByUser
+		);
 		$handler->handleUserThankedEvent( $event );
 	}
 
@@ -98,12 +111,9 @@ class MotivationalMomentsEventIngressTest extends MediaWikiUnitTestCase {
 		$event = $this->createMock( EventRegistrationCreatedEvent::class );
 		$event->method( 'getPerformer' )->willReturn( $performer );
 
-		$experiment = $this->createMock( ExperimentInterface::class );
-		$experiment->expects( $this->once() )->method( 'send' )->with( 'event_created' );
-
 		$handler = $this->getHandler(
-			$this->createNoOpMock( ExperimentInterface::class ),
-			[ [ $performer, $experiment ] ],
+			$this->createNoOpMock( ExperimentManagerInterface::class ),
+			[ [ $performer, $this->newExperimentManagerExpectingSend( 'event_created' ) ] ],
 		);
 		$handler->handleEventRegistrationCreatedEvent( $event );
 	}
@@ -117,12 +127,9 @@ class MotivationalMomentsEventIngressTest extends MediaWikiUnitTestCase {
 		$event = $this->createMock( ParticipantRegisteredEvent::class );
 		$event->method( 'getParticipant' )->willReturn( $participant );
 
-		$experiment = $this->createMock( ExperimentInterface::class );
-		$experiment->expects( $this->once() )->method( 'send' )->with( 'event_joined' );
-
 		$handler = $this->getHandler(
-			$this->createNoOpMock( ExperimentInterface::class ),
-			[ [ $participant, $experiment ] ],
+			$this->createNoOpMock( ExperimentManagerInterface::class ),
+			[ [ $participant, $this->newExperimentManagerExpectingSend( 'event_joined' ) ] ],
 		);
 		$handler->handleParticipantRegisteredEvent( $event );
 	}
@@ -137,17 +144,13 @@ class MotivationalMomentsEventIngressTest extends MediaWikiUnitTestCase {
 		$event = $this->createMock( UserWikiLoveReceivedEvent::class );
 		$event->method( 'getPerformer' )->willReturn( $performer );
 
-		if ( $performerIsTemp ) {
-			$experimentsByUserReturnMap = [];
-		} else {
-			$performerExperiment = $this->createMock( ExperimentInterface::class );
-			$performerExperiment->expects( $this->once() )->method( 'send' )->with( 'wikilove_given' );
-			$experimentsByUserReturnMap = [ [ $performer, $performerExperiment ] ];
-		}
+		$experimentManagersByUser = $performerIsTemp
+			? []
+			: [ [ $performer, $this->newExperimentManagerExpectingSend( 'wikilove_given' ) ] ];
 
 		$handler = $this->getHandler(
-			$this->createNoOpMock( ExperimentInterface::class ),
-			$experimentsByUserReturnMap,
+			$this->createNoOpMock( ExperimentManagerInterface::class ),
+			$experimentManagersByUser,
 		);
 		$handler->handleUserWikiLoveReceivedEvent( $event );
 	}
