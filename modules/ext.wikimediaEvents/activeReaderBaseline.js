@@ -1,22 +1,24 @@
 /**
- * This instrument sends one event at page load for users that exactly match:
- *   * are logged in
- *   * have made 0 edits
+ * This instrument sends one event at page load for logged-in users
  *
  * We initially want this to run on 100% of enwiki traffic
  *
  * Interaction Data
  *   action_context: a secure hash of the user's id
  *
- * No contextual attributes
+ * Contextual attributes
+ *   The instrument is configured with these attributes in Test Kitchen:
+ *     * performer_edit_count_bucket
+ *     * performer_registration_dt: The time when the account was made on this wiki.
+ *       The downstream refinery job buckets this and discards the raw value.
  *
  * Ideally a server-side transform would copy only the user id hash and rough
  *   timestamp to output
  */
 const INSTRUMENT_NAME = 'active-reader-baseline-2026-04';
 
-// logged in and 0 edits
-if ( mw.user.isNamed() && mw.config.get( 'wgUserEditCount' ) === 0 ) {
+// Emit for every logged-in user
+if ( mw.user.isNamed() ) {
 	hashString( String( mw.user.getId() ) ).then( ( userIdHash ) => {
 		const instrument = mw.testKitchen.getInstrument( INSTRUMENT_NAME );
 		const interactionData = {
