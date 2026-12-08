@@ -18,7 +18,8 @@ use MediaWiki\User\UserNameUtils;
  * UserThankedListener, ParticipantRegisteredListener, EventRegistrationCreatedListener, UserWikiLoveReceivedListener
  */
 class MotivationalMomentsEventIngress extends DomainEventIngress {
-	private const EXPERIMENT_NAME = 'motivational-moments-aa-test';
+	private const AA_EXPERIMENT_NAME = 'motivational-moments-aa-test';
+	private const AB_TEST_NAME = 'de1-2-signals-on-collections';
 
 	public function __construct(
 		private readonly ExperimentManagerInterface $experimentManager,
@@ -27,16 +28,24 @@ class MotivationalMomentsEventIngress extends DomainEventIngress {
 	) {
 	}
 
+	private function sendEventToAllExperiments( ExperimentManagerInterface $experimentManager, string $action ): void {
+		$experiments = [
+			$experimentManager->getExperiment( self::AA_EXPERIMENT_NAME ),
+			$experimentManager->getExperiment( self::AB_TEST_NAME ),
+		];
+		foreach ( $experiments as $experiment ) {
+			$experiment->send( $action );
+		}
+	}
+
 	public function handleUserThankedEvent( UserThankedEvent $event ): void {
 		// The sender is guaranteed not to be temp.
-		$senderExperiment = $this->experimentManager->getExperiment( self::EXPERIMENT_NAME );
-		$senderExperiment->send( 'thanks_given' );
+		$this->sendEventToAllExperiments( $this->experimentManager, 'thanks_given' );
 
 		$recipient = $event->getRecipient();
 		if ( !$this->userNameUtils->isTemp( $recipient->getName() ) ) {
-			$receiverExperiment = $this->experimentManagerFactory->newForUser( $recipient )
-				->getExperiment( self::EXPERIMENT_NAME );
-			$receiverExperiment->send( 'thanks_received' );
+			$recipientExperimentManager = $this->experimentManagerFactory->newForUser( $recipient );
+			$this->sendEventToAllExperiments( $recipientExperimentManager, 'thanks_received' );
 		}
 	}
 
@@ -44,26 +53,23 @@ class MotivationalMomentsEventIngress extends DomainEventIngress {
 		// Registration can be enabled via REST APIs, but enrollment isn't initialized there (T445451),
 		// so work around that bug.
 		// Note, creating an event implies that the user is named.
-		$experiment = $this->experimentManagerFactory->newForUser( $event->getPerformer() )
-			->getExperiment( self::EXPERIMENT_NAME );
-		$experiment->send( 'event_created' );
+		$experimentManager = $this->experimentManagerFactory->newForUser( $event->getPerformer() );
+		$this->sendEventToAllExperiments( $experimentManager, 'event_created' );
 	}
 
 	public function handleParticipantRegisteredEvent( ParticipantRegisteredEvent $event ): void {
 		// Registration most commonly happens via REST APIs, but enrollment isn't initialized there (T445451),
 		// so work around that bug.
 		// Note, registering for an event implies that the user is named.
-		$experiment = $this->experimentManagerFactory->newForUser( $event->getParticipant() )
-			->getExperiment( self::EXPERIMENT_NAME );
-		$experiment->send( 'event_joined' );
+		$experimentManager = $this->experimentManagerFactory->newForUser( $event->getParticipant() );
+		$this->sendEventToAllExperiments( $experimentManager, 'event_joined' );
 	}
 
 	public function handleUserWikiLoveReceivedEvent( UserWikiLoveReceivedEvent $event ): void {
 		$performer = $event->getPerformer();
 		if ( !$this->userNameUtils->isTemp( $performer->getName() ) ) {
-			$senderExperiment = $this->experimentManagerFactory->newForUser( $performer )
-				->getExperiment( self::EXPERIMENT_NAME );
-			$senderExperiment->send( 'wikilove_given' );
+			$experimentManager = $this->experimentManagerFactory->newForUser( $performer );
+			$this->sendEventToAllExperiments( $experimentManager, 'wikilove_given' );
 		}
 
 		// No wikilove_received in the instrumentation specs.
