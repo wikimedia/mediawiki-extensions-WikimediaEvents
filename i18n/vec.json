@@ -1,0 +1,20 @@
+{
+	"@metadata": {
+		"authors": [
+			"Vajotwo"
+		]
+	},
+	"wikimediaevents-desc": "Rejistra eventi speçìfeghi de Wikimedia co EventLogging",
+	"apihelp-wikimediaeventsblockededit-summary": "Rejistra informasion so i tentativi de canbio blocà",
+	"apihelp-wikimediaeventsblockededit-param-page": "Na pàjina dove xe stà tentà un canbio",
+	"apihelp-wikimediaeventsblockededit-param-interface": "L’interfasa doparà par far el canbio",
+	"apihelp-wikimediaeventsblockededit-param-platform": "Ła piataforma doparà par far el canbio",
+	"tag-cross-wiki-upload": "Cargamento interwiki",
+	"tag-cross-wiki-upload-description": "File cargà da i editor vixuałi e de wikitesto so altre wiki",
+	"wikimediaevents-special-wikimediadebug-notenabled": "Sta pàjina speçałe no ła xe ativà.",
+	"wikimediaevents-special-wikimediadebug-submit-set": "Àtiva el cookie de debug par $1",
+	"wikimediaevents-special-wikimediadebug-submit-renew": "Renova el cookie par $1",
+	"wikimediaevents-special-wikimediadebug-submit-clear": "Cava cookie",
+	"wikimediaevents-special-wikimediadebug-header-active": "El cookie [https://wikitech.wikimedia.org/wiki/WikimediaDebug WikimediaDebug] el xe deso '''ativà''' so <code>$1</code>.\n\nEl scade a $2.\n\nFa clic so’l boton par cavarlo da sto dispoxitivo. El cookie el vegnarà cavà soło so sto domìnio. Se te lo ga ativà so altri domìni, te ghe da cavarlo separatamente da ła pàjina speçałe de cuei domìni (o doparando ła funsion de netasion dei cookie de’l browser).",
+	"wikimediaevents-special-wikimediadebug-header-inactive": "Fa clic so’l boton par ativar el cookie [https://wikitech.wikimedia.org/wiki/WikimediaDebug WikimediaDebug] so <code>$1</code>.\n\nUna vołta ativà, łe richieste web da’l to dispoxitivo par sta wiki łe '''mandarà rejistri de debug co informasion personałi''' ai server de ła Wikimedia Foundation. Àtivało soło se un sviłupador el te lo ga domandà. Ła navegasion ła sarà pì łenta.\n\nSe ła to prova ła riguarda pì domìni, ricòrdate de ativar el cookie anca da ła pàjina speçałe de i altri domìni."
+}
