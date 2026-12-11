@@ -2,7 +2,7 @@
 
 namespace WikimediaEvents\Tests\Integration\PeriodicMetrics;
 
-use MediaWiki\CheckUser\Logging\TemporaryAccountLoggerFactory;
+use MediaWiki\Extension\CheckUser\Logging\TemporaryAccountLoggerFactory;
 use MediaWikiIntegrationTestCase;
 use Wikimedia\Timestamp\ConvertibleTimestamp;
 use WikimediaEvents\PeriodicMetrics\ActiveTemporaryAccountIPViewersMetric;
