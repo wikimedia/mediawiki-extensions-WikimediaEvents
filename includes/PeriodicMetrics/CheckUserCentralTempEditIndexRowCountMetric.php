@@ -2,7 +2,7 @@
 
 namespace WikimediaEvents\PeriodicMetrics;
 
-use MediaWiki\CheckUser\CheckUserQueryInterface;
+use MediaWiki\Extension\CheckUser\CheckUserQueryInterface;
 use Wikimedia\Rdbms\IConnectionProvider;
 
 /**
