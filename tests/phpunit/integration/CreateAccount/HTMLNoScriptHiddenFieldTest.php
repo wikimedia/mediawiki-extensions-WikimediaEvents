@@ -36,4 +36,14 @@ class HTMLNoScriptHiddenFieldTest extends HTMLFormFieldTestCase {
 			'expected' => false
 		];
 	}
+
+	public static function provideCodex(): iterable {
+		yield [
+			'params' => [ 'name' => 'test' ],
+			'value' => 'foo',
+			'expected' => '<div class="mw-htmlform-field-HTMLNoScriptHiddenField cdx-field">' .
+				'<div class="cdx-field__control"><noscript><input type="hidden" value="1" name="test">' .
+				'</noscript></div></div>',
+		];
+	}
 }
