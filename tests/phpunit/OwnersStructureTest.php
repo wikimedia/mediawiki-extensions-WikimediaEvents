@@ -15,7 +15,7 @@ class OwnersStructureTest extends \PHPUnit\Framework\TestCase {
 		$lines = file( __DIR__ . '/../../OWNERS.md', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES );
 		$section = null;
 		foreach ( $lines as $line ) {
-			if ( strpos( $line, '* ' ) === 0 ) {
+			if ( strpos( $line, '* ' ) === 0 && str_contains( $line, ':' ) ) {
 				[ $label, $value ] = explode( ':', substr( $line, 2 ), 2 );
 				if (
 					$label === 'Files' ||
