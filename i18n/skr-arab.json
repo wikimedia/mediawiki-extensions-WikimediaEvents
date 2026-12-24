@@ -1,0 +1,20 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"wikimediaevents-desc": "EventLogging ورت تے Wikimedia خاص تقریبات درج کریندے",
+	"apihelp-wikimediaeventsblockededit-summary": "روکیاں ڳئیاں ترمیم دیاں کوششاں بارے معلومات درج کرو",
+	"apihelp-wikimediaeventsblockededit-param-page": "ہک ورقہ جیندے تے ترمیم دی کوشش کیتی ڳئی",
+	"apihelp-wikimediaeventsblockededit-param-interface": "او انٹرفیس جیڑھا ترمیم کیتے ورتیا ڳیا",
+	"apihelp-wikimediaeventsblockededit-param-platform": "او پلیٹ فارم جیڑھا ترمیم کیتے ورتیا ڳیا",
+	"tag-cross-wiki-upload": "کراس وکی اپ لوڈ",
+	"tag-cross-wiki-upload-description": "ٻیاں وکیاں تے وکی متن اتے بصری مدیراں دے اندر توں اپ لوڈ کیتیاں ڳئیاں فائلاں",
+	"wikimediaevents-special-wikimediadebug-notenabled": "اے خاص ورقہ فعال کائنی۔",
+	"wikimediaevents-special-wikimediadebug-submit-set": "$1 کیتے ڈیبگ کوکی فعال کرو",
+	"wikimediaevents-special-wikimediadebug-submit-renew": "$1 کیتے کوکی تازہ کرو",
+	"wikimediaevents-special-wikimediadebug-submit-clear": "کوکی صاف کرو",
+	"wikimediaevents-special-wikimediadebug-header-active": "[https://wikitech.wikimedia.org/wiki/WikimediaDebug WikimediaDebug] کوکی ہُݨ <code>$1</code> تے '''فعال''' ہے۔\n\nایہ $2 تے مُکس ویندی ہے۔\n\nایں آلے توں اینکوں صاف کرݨ کیتے بٹن تے کلک کرو۔ یاد رکھو جو ایہ صرف ایں ڈومین تے کوکی صاف کریسی - جے تساں اینکوں ٻئے ڈومیناں تے فعال کیتا ہا، تہاکوں اوہناں ڈومیناں تے خاص ورقے دے ذریعے اینکوں وکھرا صاف کرݨا پوسی (یا اپݨے براؤزر دی کوکی صاف کرݨ آلی سہولت ورتو)۔",
+	"wikimediaevents-special-wikimediadebug-header-inactive": "<code>$1</code> تے [https://wikitech.wikimedia.org/wiki/WikimediaDebug WikimediaDebug] کوکی فعال کرݨ کیتے بٹن تے کلک کرو۔\n\nفعال تھیوݨ تے، ایں وکی کیتے تہاݙے آلے توں ویب درخواساں '''ذاتی معلومات آلیاں ڈیبگ لاگز Wikimedia Foundation سروراں کوں بھیجیسن'''۔ مہربانی کر تے اینکوں صرف تݙاں فعال کرو جݙاں کہیں ڈویلپر تہاکوں آکھیا ہووے۔ یاد رکھو جو ایندے نال براؤزنگ دا تجربہ سست تھی ویسی۔\n\nجے تہاݙے ٹیسٹ وچ کئی ڈومین ناں شامل ہن، تے ٻئے ڈومین(اں) تے خاص ورقے دے ذریعے وی کوکی فعال کرݨا یاد رکھو۔"
+}
