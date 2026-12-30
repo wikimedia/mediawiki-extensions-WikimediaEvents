@@ -2,7 +2,7 @@
 
 namespace WikimediaEvents\PeriodicMetrics;
 
-use MediaWiki\Extension\CentralAuth\CentralAuthDatabaseManager;
+use MediaWiki\Extension\CentralAuth\CentralAuthConnectionProvider;
 use MediaWiki\Extension\CentralAuth\GlobalGroup\GlobalGroupManager;
 
 /**
@@ -13,7 +13,7 @@ class GloballyAutoEnrolledTemporaryAccountIPViewersMetric implements IMetric {
 
 	public function __construct(
 		private readonly GlobalGroupManager $globalGroupManager,
-		private readonly CentralAuthDatabaseManager $centralAuthDatabaseManager,
+		private readonly CentralAuthConnectionProvider $centralAuthDatabaseManager,
 	) {
 	}
 

@@ -3,7 +3,7 @@
 namespace WikimediaEvents\PeriodicMetrics;
 
 use GlobalPreferences\Services\GlobalPreferencesConnectionProvider;
-use MediaWiki\Extension\CentralAuth\CentralAuthDatabaseManager;
+use MediaWiki\Extension\CentralAuth\CentralAuthConnectionProvider;
 use MediaWiki\Extension\CentralAuth\GlobalGroup\GlobalGroupManager;
 
 /**
@@ -16,7 +16,7 @@ class GlobalTemporaryAccountIPViewersWithEnabledPreferenceMetric implements IMet
 
 	public function __construct(
 		private readonly GlobalGroupManager $globalGroupManager,
-		private readonly CentralAuthDatabaseManager $centralAuthDatabaseManager,
+		private readonly CentralAuthConnectionProvider $centralAuthDatabaseManager,
 		private readonly GlobalPreferencesConnectionProvider $globalPreferencesConnectionProvider,
 	) {
 	}
